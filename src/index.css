@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@keyframes streaming-loader {
+    from {
+        left: -35%;
+    } 
+    to {
+        left: 100%;
+    }
+}
+
+.top-loader-segment {
+    animation: streaming-loader 1.2s ease-in-out infinite;
+}
