@@ -1,10 +1,25 @@
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
-import { CircleExclamationPoint, X } from "lucide-react";
+import { CircleExclamationPoint, Plus, Share2, X } from "lucide-react";
 import ScrollBtn from "./ScrollBtn";
 import MovieCard from "./MovieCard";
 
-const MovieDetails = ({ selectedMoviesId, onClose, setSelectedMovieId }) => {
+const languages = {
+  English: "en-US",
+  Hindi: "hi-IN",
+  Tamil: "ta-IN",
+  Telugu: "te-IN",
+};
+
+const apiKey = import.meta.env.VITE_TMDB_API_KEY;
+
+const MovieDetails = ({
+  selectedMovieId,
+  onClose,
+  setSelectedMovieId,
+  addToWatchList,
+  removeToWatchList,
+}) => {
   const [trailerKey, setTrailerKey] = useState("");
   const [showTrailer, setShowTrailer] = useState(false);
   const [movieDetails, setMovieDetails] = useState(null);
@@ -15,15 +30,16 @@ const MovieDetails = ({ selectedMoviesId, onClose, setSelectedMovieId }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [detailsError, setDetailsError] = useState("");
   const [moreLikeThis, setMoreLikeThis] = useState([]);
+  const [selectedLanguage, setSelectedLanguage] = useState("English");
+  const [shareMessage, setShareMessage] = useState("");
   const castContainerRef = useRef(null);
   const moreLikeThisRef = useRef(null);
   const trailerAndMoreRef = useRef(null);
   const goToTopRef = useRef(null);
-
-  const apiKey = import.meta.env.VITE_TMDB_API_KEY;
+  const watchPlatformRef = useRef(null);
 
   useEffect(() => {
-    if (!selectedMoviesId) return;
+    if (!selectedMovieId) return;
     const controller = new AbortController();
 
     setMovieDetails(null);
@@ -33,12 +49,14 @@ const MovieDetails = ({ selectedMoviesId, onClose, setSelectedMovieId }) => {
     setMovieLogo(null);
     setShowTrailer(false);
     setDetailsError("");
+    setSelectedLanguage("English");
+    setMoreLikeThis([]);
 
     const getDetails = async () => {
       try {
         setIsLoading(true);
         const { data } = await axios.get(
-          `https://api.themoviedb.org/3/movie/${selectedMoviesId}`,
+          `https://api.themoviedb.org/3/movie/${selectedMovieId}`,
           {
             params: {
               api_key: apiKey,
@@ -62,7 +80,7 @@ const MovieDetails = ({ selectedMoviesId, onClose, setSelectedMovieId }) => {
     const getTrailer = async () => {
       try {
         const { data } = await axios.get(
-          `https://api.themoviedb.org/3/movie/${selectedMoviesId}/videos`,
+          `https://api.themoviedb.org/3/movie/${selectedMovieId}/videos`,
           {
             params: {
               api_key: apiKey,
@@ -70,7 +88,6 @@ const MovieDetails = ({ selectedMoviesId, onClose, setSelectedMovieId }) => {
             signal: controller.signal,
           },
         );
-
         const trailer =
           data?.results?.find(
             (video) =>
@@ -98,11 +115,11 @@ const MovieDetails = ({ selectedMoviesId, onClose, setSelectedMovieId }) => {
     const getMovieLogo = async () => {
       try {
         const { data } = await axios.get(
-          `https://api.themoviedb.org/3/movie/${selectedMoviesId}/images`,
+          `https://api.themoviedb.org/3/movie/${selectedMovieId}/images`,
           {
             params: {
               api_key: apiKey,
-              include_image_language: "en,null",
+              include_image_languages: "en,null",
             },
             signal: controller.signal,
           },
@@ -123,7 +140,7 @@ const MovieDetails = ({ selectedMoviesId, onClose, setSelectedMovieId }) => {
     const getCast = async () => {
       try {
         const { data } = await axios.get(
-          `https://api.themoviedb.org/3/movie/${selectedMoviesId}/credits`,
+          `https://api.themoviedb.org/3/movie/${selectedMovieId}/credits`,
           {
             params: {
               api_key: apiKey,
@@ -142,7 +159,7 @@ const MovieDetails = ({ selectedMoviesId, onClose, setSelectedMovieId }) => {
     const whereToWatch = async () => {
       try {
         const { data } = await axios.get(
-          `https://api.themoviedb.org/3/movie/${selectedMoviesId}/watch/providers`,
+          `https://api.themoviedb.org/3/movie/${selectedMovieId}/watch/providers`,
           {
             params: {
               api_key: apiKey,
@@ -171,7 +188,7 @@ const MovieDetails = ({ selectedMoviesId, onClose, setSelectedMovieId }) => {
     const getMoreLikeThis = async () => {
       try {
         const { data } = await axios.get(
-          `https://api.themoviedb.org/3/movie/${selectedMoviesId}/recommendations?api_key=${apiKey}&language=en-US&page=1`,
+          `https://api.themoviedb.org/3/movie/${selectedMovieId}/recommendations?language=en-US&page=1`,
           {
             params: {
               api_key: apiKey,
@@ -180,31 +197,6 @@ const MovieDetails = ({ selectedMoviesId, onClose, setSelectedMovieId }) => {
           },
         );
         setMoreLikeThis(data.results);
-      } catch (error) {
-        if (controller.signal.aborted || axios.isCancel(error)) {
-          return;
-        }
-        setDetailsError("Unable to load movie details.");
-      }
-    };
-
-    const getMoreTrailer = async () => {
-      try {
-        const { data } = await axios.get(
-          `https://api.themoviedb.org/3/movie/${selectedMoviesId}/videos?api_key=${apiKey}&language=en-US`,
-          {
-            params: {
-              api_key: apiKey,
-            },
-            signal: controller.signal,
-          },
-        );
-
-        const trailers = data.results.filter(
-          (vid) => vid.site === "YouTube" && vid.type === "Trailer",
-        );
-        setMoreTrailer(trailers);
-        console.log(MoreTrailer);
       } catch (error) {
         if (controller.signal.aborted || axios.isCancel(error)) {
           return;
@@ -226,12 +218,51 @@ const MovieDetails = ({ selectedMoviesId, onClose, setSelectedMovieId }) => {
     getCast();
     whereToWatch();
     getMoreLikeThis();
-    getMoreTrailer();
 
     return () => {
       controller.abort();
     };
-  }, [selectedMoviesId]);
+  }, [selectedMovieId]);
+
+  useEffect(() => {
+    if (!selectedMovieId) return;
+    const controller = new AbortController();
+    setMoreTrailer([]);
+    const getMoreTrailer = async () => {
+      const lang = languages[selectedLanguage];
+      try {
+        const { data } = await axios.get(
+          `https://api.themoviedb.org/3/movie/${selectedMovieId}/videos`,
+          {
+            params: {
+              api_key: apiKey,
+              language: lang,
+            },
+            signal: controller.signal,
+          },
+        );
+
+        const trailer = (data?.results || []).filter(
+          (vid) => vid.site === "YouTube" && vid.type === "Trailer",
+        );
+        setMoreTrailer(trailer);
+        setTrailerKey(trailer[0]?.key);
+        if (trailer[0]?.key) {
+          setShowTrailer(true);
+        } else {
+          setShowTrailer(false);
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          console.log("Trailer request failed:", error);
+        }
+      }
+    };
+    getMoreTrailer();
+    return () => {
+      controller.abort();
+    };
+  }, [selectedLanguage, selectedMovieId]);
 
   const handleClose = () => {
     onClose();
@@ -248,11 +279,52 @@ const MovieDetails = ({ selectedMoviesId, onClose, setSelectedMovieId }) => {
     setShowTrailer(false);
     setDetailsError("");
     setIsLoading(false);
+    setSelectedLanguage("English");
+    setMoreLikeThis([]);
+    setMoreTrailer([]);
+  };
+
+  const handleShare = async () => {
+    if (!selectedMovieId || !movieDetails) return;
+
+    setShareMessage("");
+    const shareUrl = new URL(window.location.href);
+
+    shareUrl.searchParams.set("movie", String(selectedMovieId));
+
+    const shareData = {
+      title: movieDetails.title,
+      text: `Check out ${movieDetails.title}`,
+      url: shareUrl.toString(),
+    };
+
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch (error) {
+        if (error.name === "AbortError") return;
+        console.error("Native sharing failed:", error);
+      }
+    }
+
+    try {
+      if (!navigator.clipboard?.writeText) {
+        setShareMessage("Copying is not supported in this browser.");
+        return;
+      }
+
+      await navigator.clipboard?.writeText(shareUrl.toString());
+      setShareMessage("Link copied to clipboard!");
+    } catch (copyError) {
+      setShareMessage("Unable to copy the movie link.");
+      console.error("Clipboard error", copyError);
+    }
   };
 
   return (
     <div>
-      {selectedMoviesId && (
+      {selectedMovieId && (
         <div
           onClick={handleClose}
           className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center pt-20 p-6"
@@ -270,7 +342,6 @@ const MovieDetails = ({ selectedMoviesId, onClose, setSelectedMovieId }) => {
               <div className="text-5xl font-bold pt-80 flex flex-col justify-center items-center gap-4">
                 {detailsError}{" "}
                 <p className="text-red-600">
-                  {" "}
                   <CircleExclamationPoint size={60} />
                 </p>
               </div>
@@ -294,7 +365,7 @@ const MovieDetails = ({ selectedMoviesId, onClose, setSelectedMovieId }) => {
 
                     {movieLogo ? (
                       <img
-                        className="h-30 absolute top-60 left-5 z-30 object-contain"
+                        className="h-20 absolute top-60 left-5 z-30 object-contain"
                         src={movieLogo}
                         alt={`${movieDetails?.title}`}
                       />
@@ -305,18 +376,58 @@ const MovieDetails = ({ selectedMoviesId, onClose, setSelectedMovieId }) => {
                     )}
                   </div>
                 )}
-                <div className="pt-130 px-8">
+                <button
+                  onClick={handleClose}
+                  className="sticky top-5 float-right mr-5 bg-black/70 hover:bg-black p-1 rounded-full z-30"
+                >
+                  <X size={40} />
+                </button>
+                <div className="pt-150 px-8">
                   <h1 className="text-5xl font-bold">{movieDetails?.title}</h1>
                   <p className="mt-4 text-gray-300">{movieDetails?.overview}</p>
-                  <div className="flex justify-between items-center py-4">
-                    <p className="mt-3 text-gray-400 ">
-                      Release: {movieDetails?.release_date} {" • "} IMDB:{" "}
-                      {movieDetails?.vote_average?.toFixed(1)}
-                    </p>
+                  <p>Country: {movieDetails?.origin_country?.join(", ")}</p>
+                  <p className="mt-3 text-gray-400 ">
+                    Release:{" "}
+                    {movieDetails?.release_date
+                      ? movieDetails?.release_date
+                      : "Not Available"}{" "}
+                    {" • "} IMDB: {movieDetails?.vote_average?.toFixed(1)}
+                  </p>
+                  <div className="flex gap-2 py-2">
+                    <div>
+                      <button
+                        onClick={handleShare}
+                        className="hover:bg-[#333] my-2 flex gap-2 text-xl items-center bg-black/70 px-4 py-2 rounded-lg"
+                      >
+                        <Share2 /> Share
+                      </button>
+                      {shareMessage && (
+                        <p className="text-sm text-green-400 mt-2">
+                          {shareMessage}
+                        </p>
+                      )}
+                    </div>
+                    <button
+                      onClick={() => addToWatchList(movieDetails)}
+                      className="hover:bg-[#333] my-2 flex gap-2 text-xl items-center bg-black/70 px-4 py-2 rounded-lg"
+                    >
+                      <Plus /> Watchlist
+                    </button>
+                  </div>
+                  <div className="flex justify-between items-center py-2">
+                    <select
+                      onChange={(e) => setSelectedLanguage(e.target.value)}
+                      className="hover:bg-[#333] bg-black/70 px-4 py-2 rounded-lg"
+                    >
+                      <option value="English">English</option>
+                      <option value="Hindi">Hindi</option>
+                      <option value="Tamil">Tamil</option>
+                      <option value="Telugu">Telugu</option>
+                    </select>
                     {showTrailer && (
                       <div>
                         <button
-                          className="gap-2 z-30 bg-black/70 px-4 py-2 rounded-lg flex"
+                          className="gap-2 z-30 hover:bg-[#333] cursor-pointer bg-black/70 px-4 py-2 rounded-lg flex"
                           onClick={() => {
                             setShowTrailer(false);
                             setTrailerKey("");
@@ -328,8 +439,12 @@ const MovieDetails = ({ selectedMoviesId, onClose, setSelectedMovieId }) => {
                     )}
                   </div>
                   <div className="flex justify-between items-center py-2">
-                    <h2 className="text-4xl font-semibold">Cast</h2>
-                    <ScrollBtn movieContainerRef={castContainerRef} />
+                    <h2 className="text-4xl font-semibold">
+                      {castDetails.length === 0 ? "No Cast Available" : "Cast"}
+                    </h2>
+                    {castDetails.length > 5 && (
+                      <ScrollBtn movieContainerRef={castContainerRef} />
+                    )}
                   </div>
                   <div
                     ref={castContainerRef}
@@ -353,23 +468,38 @@ const MovieDetails = ({ selectedMoviesId, onClose, setSelectedMovieId }) => {
                       </div>
                     ))}
                   </div>
-                  <h2 className="text-3xl font-semibold pb-4">
-                    {watchPlatform.length > 0 ? "Where to Watch" : " "}
-                  </h2>
-                  <div className="flex gap-4 overflow-x-auto overflow-y-auto scroll-smooth scrollbar-none pb-6">
-                    {watchPlatform?.map((elem, idx) => (
-                      <div key={idx} className="shrink-0 wrap-break-word w-30">
-                        <img
-                          className="h-30 w-30 object-cover rounded-sm"
-                          src={`https://image.tmdb.org/t/p/w185${elem?.logo_path}`}
-                          alt={`${elem?.provider_name}`}
-                        />
-                        <p className="font-medium text-gray-300">
-                          {elem?.provider_name}
-                        </p>
+                  {watchPlatform.length > 0 && (
+                    <section className="py-2">
+                      <div className="flex justify-between items-center pb-2">
+                        <h2 className="text-3xl font-semibold">
+                          Where to Watch
+                        </h2>
+                        {watchPlatform.length > 6 && (
+                          <ScrollBtn movieContainerRef={watchPlatformRef} />
+                        )}
                       </div>
-                    ))}
-                  </div>
+                      <div
+                        ref={watchPlatformRef}
+                        className="flex gap-4 overflow-x-auto overflow-y-auto scroll-smooth scrollbar-none"
+                      >
+                        {watchPlatform?.map((elem, idx) => (
+                          <div
+                            key={idx}
+                            className="shrink-0 wrap-break-word w-30"
+                          >
+                            <img
+                              className="h-30 w-30 object-cover rounded-sm"
+                              src={`https://image.tmdb.org/t/p/w185${elem?.logo_path}`}
+                              alt={`${elem?.provider_name}`}
+                            />
+                            <p className="font-medium text-gray-300">
+                              {elem?.provider_name}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+                  )}
                   <section className="py-4">
                     <div className="flex justify-between items-center">
                       <h2 className="text-3xl font-medium">More like this</h2>
@@ -391,8 +521,14 @@ const MovieDetails = ({ selectedMoviesId, onClose, setSelectedMovieId }) => {
                   </section>
                   <div className="py-4">
                     <div className="flex justify-between items-center">
-                      <h2 className="text-3xl font-medium">Trailer and More</h2>
-                      <ScrollBtn movieContainerRef={trailerAndMoreRef} />
+                      <h2 className="text-3xl font-medium">
+                        {MoreTrailer.length > 0
+                          ? "Trailer and More"
+                          : "No Trailers available"}
+                      </h2>
+                      {MoreTrailer.length > 3 && (
+                        <ScrollBtn movieContainerRef={trailerAndMoreRef} />
+                      )}
                     </div>
                     <div
                       ref={trailerAndMoreRef}
@@ -424,12 +560,6 @@ const MovieDetails = ({ selectedMoviesId, onClose, setSelectedMovieId }) => {
                 </div>
               </>
             ) : null}
-            <button
-              onClick={handleClose}
-              className="absolute top-5 right-5 z-20"
-            >
-              <X size={40} />
-            </button>
           </div>
         </div>
       )}

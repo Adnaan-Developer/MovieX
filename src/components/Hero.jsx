@@ -2,7 +2,7 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 import { Play, Plus } from "lucide-react";
 
-const Hero = ({onSelectMovie}) => {
+const Hero = ({onSelectMovie, addToWatchList, removeToWatchList}) => {
   const [movies, setMovies] = useState(null);
   const [movieLogo, setMovieLogo] = useState(null);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -102,7 +102,7 @@ const Hero = ({onSelectMovie}) => {
         />
         <div className="absolute inset-0 pointer-events-none bg-linear-to-r from-black via-black/10 to-transparent"></div>
         <div className="absolute inset-0 pointer-events-none bg-linear-to-t from-black via-black/10 to-transparent"></div>
-        <div className="absolute inset-0 z-10 top-40 left-32  w-113">
+        <div className="absolute inset-0 z-10 top-60 left-32 w-113">
           <div>
             {movieLogo ? (
               <img
@@ -128,12 +128,12 @@ const Hero = ({onSelectMovie}) => {
               <span className="absolute -top-12 left-1/2 border-gray-600 border -translate-x-1/3 bg-[#222] text-white px-3 py-2 rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 font-medium">
                 Watchlist
               </span>
-              <button className="bg-[#999999a1] py-4 px-6 text-2xl font-semibold rounded-xl cursor-pointer">
+              <button onClick={() => addToWatchList(movie)} className="bg-[#999999a1] py-4 px-6 text-2xl font-semibold rounded-xl cursor-pointer">
                 <Plus />
               </button>
             </div>
           </div>
-          <div className="flex gap-4 mt-20">
+          <div className="flex gap-4 mt-10">
             {featuredMovies.map((item, idx) => (
               <button
                 key={item.id}

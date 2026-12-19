@@ -1,18 +1,19 @@
-import Sidebar from "../components/Sidebar";
 import Hero from "../components/Hero";
 import MovieCard from "../components/MovieCard";
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import MovieDetails from "../components/MovieDetails";
 import ScrollBtn from "../components/ScrollBtn";
+import { useLocation } from "react-router-dom";
 
-const Home = () => {
-  const apiKey = import.meta.env.VITE_TMDB_API_KEY;
+const apiKey = import.meta.env.VITE_TMDB_API_KEY;
+
+const Home = ({addToWatchList, removeToWatchList}) => {
   const [movies, setMovies] = useState([]);
   const [topRated, setTopRated] = useState([]);
   const [marvelMovies, setMarvelMovies] = useState([]);
   const [trendingMovies, setTrendingMovies] = useState([]);
-  const [selectedMoviesId, setSelectedMovieId] = useState(null);
+  const [selectedMovieId, setSelectedMovieId] = useState(null);
   const [selectedTopRatedMoviesId, setSelectedTopRatedMovieId] = useState(null);
   const [selectedMarvelMoviesId, setSelectedMarvelMoviesId] = useState(null);
   const [selectedTrendingMoviesId, setSelectedTrendingMovieId] = useState(null);
@@ -20,6 +21,17 @@ const Home = () => {
   const nowPlayingRef = useRef(null);
   const topRatedRef = useRef(null);
   const marvelMoviesRef = useRef(null);
+  const location = useLocation();
+
+  useEffect(() => {
+    if (!location.hash) return;
+
+    const sectionId = location.hash.slice(1);
+    document.getElementById(sectionId)?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }, [location.pathname, location.hash]);
 
   useEffect(() => {
     const getMovies = async () => {
@@ -75,10 +87,18 @@ const Home = () => {
     getTopRated();
     getTrendingMovies();
   }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const movieId = Number(params.get("movie"));
+    if (Number.isInteger(movieId) && movieId > 0) {
+      setSelectedMovieId(movieId);
+    }
+  }, []);
+
   return (
     <div className="min-h-screen w-full bg-black text-white">
-      <Sidebar />
-      <Hero onSelectMovie={setSelectedMovieId} />
+      <Hero onSelectMovie={setSelectedMovieId} addToWatchList={addToWatchList}/>
       <section className="ml-30 mr-10 pt-8 pb-10">
         <div className="flex justify-between items-center">
           <h2 className="text-4xl font-bold mb-2">Popular Movies</h2>
@@ -156,12 +176,14 @@ const Home = () => {
         </div>
       </section>
       <MovieDetails
-        selectedMoviesId={
-          selectedMoviesId ||
+        selectedMovieId={
+          selectedMovieId ||
           selectedTrendingMoviesId ||
           selectedTopRatedMoviesId ||
           selectedMarvelMoviesId
         }
+        addToWatchList={addToWatchList}
+        removeToWatchList={removeToWatchList}
         setSelectedMovieId={setSelectedMovieId}
         onClose={() => {
           (setSelectedMovieId(null),

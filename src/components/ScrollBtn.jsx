@@ -10,7 +10,7 @@ const ScrollBtn = ({movieContainerRef}) => {
     }
   };
   return (
-    <div className="flex items-center gap-4">
+    <div className="hidden xl:flex items-center gap-4">
       <button
         onClick={() => scrollMovies("left")}
         className="py-2 px-2 bg-[#222] rounded-full cursor-pointer active:bg-[#333]"
