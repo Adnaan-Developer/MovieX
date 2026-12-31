@@ -32,6 +32,9 @@ const App = () => {
     localStorage.setItem("watchlist", JSON.stringify(watchlist));
   }, [watchlist]);
 
+  const [showAddToast, setAddShowToast] = useState(false);
+  const [showRemoveToast, setRemoveShowToast] = useState(false);
+
   const addToWatchList = (movie) => {
     if (!movie) return;
 
@@ -39,21 +42,30 @@ const App = () => {
       const exists = prev.some(
         (item) => item.id === movie.id && item.media_type === movie.media_type,
       );
-      console.log(watchlist)
+      console.log(watchlist);
       if (exists) {
-        alert("Already in Watchlist");
         return prev;
       }
-      alert("Added Successfully");
+      setAddShowToast(true);
+      setTimeout(() => {
+        setAddShowToast(false);
+      }, 2000);
       return [...prev, movie];
     });
   };
 
   const removeToWatchList = (movie) => {
     if (!movie) return;
-    const updateList = watchlist.filter((item) => item != movie.id);
-    alert("Remove Successfully");
-    return updateList;
+    setWatchlist((prev) =>
+      prev.filter(
+        (item) =>
+          !(item.id === movie.id && item.media_type === movie.media_type),
+      ),
+    );
+    setRemoveShowToast(true);
+    setTimeout(() => {
+      setRemoveShowToast(false);
+    }, 2000);
   };
 
   return (
@@ -64,8 +76,11 @@ const App = () => {
           path="/"
           element={
             <Home
+              watchlist={watchlist}
               addToWatchList={addToWatchList}
               removeToWatchList={removeToWatchList}
+              showAddToast={showAddToast}
+              showRemoveToast={showRemoveToast}
             />
           }
         />
@@ -76,6 +91,8 @@ const App = () => {
               watchlist={watchlist}
               addToWatchList={addToWatchList}
               removeToWatchList={removeToWatchList}
+              showAddToast={showAddToast}
+              showRemoveToast={showRemoveToast}
             />
           }
         />
@@ -86,6 +103,8 @@ const App = () => {
               watchlist={watchlist}
               addToWatchList={addToWatchList}
               removeToWatchList={removeToWatchList}
+              showAddToast={showAddToast}
+              showRemoveToast={showRemoveToast}
             />
           }
         />
@@ -96,6 +115,9 @@ const App = () => {
               title="Tv Shows"
               addToWatchList={addToWatchList}
               removeToWatchList={removeToWatchList}
+              watchlist={watchlist}
+              showAddToast={showAddToast}
+              showRemoveToast={showRemoveToast}
             />
           }
         />

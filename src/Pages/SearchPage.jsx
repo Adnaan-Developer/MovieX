@@ -7,7 +7,13 @@ import TvShowsDetails from "../components/TvShowsDetails";
 
 const apiKey = import.meta.env.VITE_TMDB_API_KEY;
 
-const SearchPage = ({addToWatchList, removeToWatchList}) => {
+const SearchPage = ({
+  addToWatchList,
+  removeToWatchList,
+  watchlist,
+  showAddToast,
+  showRemoveToast,
+}) => {
   const [searchResult, setSearchResult] = useState([]);
   const [searchText, setSearchText] = useState("");
   const [selectedMovieId, setSelectedMovieId] = useState(null);
@@ -73,7 +79,7 @@ const SearchPage = ({addToWatchList, removeToWatchList}) => {
 
   return (
     <div className="ml-20 py-4">
-      <div className="bg-[#171720] rounded-lg text-white text-2xl flex items-center px-6 mx-2">
+      <div className="bg-[#171720] rounded-lg text-white text-2xl flex items-center px-4 md:px-6 md:mx-2 mr-2">
         <Search size={32} />
         <input
           value={searchText}
@@ -83,7 +89,7 @@ const SearchPage = ({addToWatchList, removeToWatchList}) => {
           type="search"
         />
       </div>
-      <h1 className="font-semibold text-3xl py-4">
+      <h1 className="font-semibold text-xl md:text-3xl py-4 wrap-break-word">
         {searchText.trim()
           ? `You Searched "${searchText}"`
           : "Popular Searches"}
@@ -98,9 +104,9 @@ const SearchPage = ({addToWatchList, removeToWatchList}) => {
       ) : (
         <div>
           {searchResult.length === 0 ? (
-            <div className="items-center flex text-2xl justify-center flex-col">
+            <div className="items-center flex text-xl md:text-2xl justify-center flex-col">
               <img src="/notFound.svg" alt="" />
-              <h1 className="font-bold text-gray-300">
+              <h1 className="font-bold text-gray-300 wrap-anywhere">
                 Couldn't find "{searchText}"
               </h1>
               <p className="text-gray-500 font-semibold">
@@ -138,6 +144,9 @@ const SearchPage = ({addToWatchList, removeToWatchList}) => {
         onClose={() => setSelectedMovieId(null)}
         addToWatchList={addToWatchList}
         removeToWatchList={removeToWatchList}
+        watchlist={watchlist}
+        showAddToast={showAddToast}
+        showRemoveToast={showRemoveToast}
       />
       <TvShowsDetails
         setSelectedTvShowId={setSelectedTvShowId}
@@ -145,6 +154,9 @@ const SearchPage = ({addToWatchList, removeToWatchList}) => {
         onClose={() => setSelectedTvShowId(null)}
         addToWatchList={addToWatchList}
         removeToWatchList={removeToWatchList}
+        watchlist={watchlist}
+        showAddToast={showAddToast}
+        showRemoveToast={showRemoveToast}
       />
     </div>
   );

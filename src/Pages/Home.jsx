@@ -3,12 +3,19 @@ import MovieCard from "../components/MovieCard";
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import MovieDetails from "../components/MovieDetails";
+import ViewAll from "../components/ViewAll";
 import ScrollBtn from "../components/ScrollBtn";
 import { useLocation } from "react-router-dom";
 
 const apiKey = import.meta.env.VITE_TMDB_API_KEY;
 
-const Home = ({addToWatchList, removeToWatchList}) => {
+const Home = ({
+  addToWatchList,
+  removeToWatchList,
+  watchlist,
+  showAddToast,
+  showRemoveToast,
+}) => {
   const [movies, setMovies] = useState([]);
   const [topRated, setTopRated] = useState([]);
   const [marvelMovies, setMarvelMovies] = useState([]);
@@ -17,6 +24,7 @@ const Home = ({addToWatchList, removeToWatchList}) => {
   const [selectedTopRatedMoviesId, setSelectedTopRatedMovieId] = useState(null);
   const [selectedMarvelMoviesId, setSelectedMarvelMoviesId] = useState(null);
   const [selectedTrendingMoviesId, setSelectedTrendingMovieId] = useState(null);
+  const [view, setView] = useState(null);
   const popularMoviesRef = useRef(null);
   const nowPlayingRef = useRef(null);
   const topRatedRef = useRef(null);
@@ -98,13 +106,33 @@ const Home = ({addToWatchList, removeToWatchList}) => {
 
   return (
     <div className="min-h-screen w-full bg-black text-white">
-      <Hero onSelectMovie={setSelectedMovieId} addToWatchList={addToWatchList}/>
-      <section className="ml-30 mr-10 pt-8 pb-10">
+      {view && (
+        <ViewAll
+          view={view}
+          onClose={() => setView(null)}
+          addToWatchList={addToWatchList}
+          removeToWatchList={removeToWatchList}
+          watchlist={watchlist}
+          showAddToast={showAddToast}
+          showRemoveToast={showRemoveToast}
+        />
+      )}
+      <Hero
+        onSelectMovie={setSelectedMovieId}
+        addToWatchList={addToWatchList}
+        removeToWatchList={removeToWatchList}
+        watchlist={watchlist}
+        showAddToast={showAddToast}
+        showRemoveToast={showRemoveToast}
+      />
+      <section className="ml-18 md:ml-30 md:mr-10 pt-8 pb-10">
         <div className="flex justify-between items-center">
-          <h2 className="text-4xl font-bold mb-2">Popular Movies</h2>
+          <h2 className="text-2xl md:text-4xl font-bold mb-2">
+            Popular Movies
+          </h2>
           <ScrollBtn movieContainerRef={popularMoviesRef} />
         </div>
-        <div className="h-1 w-70 rounded-full bg-blue-600 mb-8"></div>
+        <div className="h-1 w-45 md:w-70 rounded-full bg-blue-600 md:mb-8"></div>
         <div
           ref={popularMoviesRef}
           className="flex gap-4 overflow-x-auto overflow-y-auto scroll-smooth p-4 scrollbar-none"
@@ -116,14 +144,20 @@ const Home = ({addToWatchList, removeToWatchList}) => {
               movie={movie}
             />
           ))}
+          <button
+            onClick={() => setView("Popular movies")}
+            className="cursor-pointer whitespace-nowrap px-4 py-2 bg-[#222] rounded text-xl"
+          >
+            View more
+          </button>
         </div>
       </section>
-      <section className="ml-30 mr-10 pt-8 pb-10">
+      <section className="ml-18 md:ml-30 md:mr-10 pt-8 pb-10">
         <div className="flex justify-between items-center">
-          <h2 className="text-4xl font-bold mb-2">Now Playing</h2>
+          <h2 className="text-2xl md:text-4xl font-bold mb-2">Now Playing</h2>
           <ScrollBtn movieContainerRef={nowPlayingRef} />
         </div>
-        <div className="h-1 w-55 rounded-full bg-blue-600 mb-8"></div>
+        <div className="h-1 w-40 md:w-70 rounded-full bg-blue-600 md:mb-8"></div>
         <div
           ref={nowPlayingRef}
           className="flex gap-4 overflow-x-auto overflow-y-auto scroll-smooth p-4 scrollbar-none"
@@ -135,14 +169,20 @@ const Home = ({addToWatchList, removeToWatchList}) => {
               movie={movie}
             />
           ))}
+          <button
+            onClick={() => setView("Now Playing")}
+            className="cursor-pointer whitespace-nowrap px-4 py-2 bg-[#222] rounded text-xl"
+          >
+            View more
+          </button>
         </div>
       </section>
-      <section className="ml-30 mr-10 pt-8 pb-10">
+      <section className="ml-18 md:ml-30 md:mr-10 pt-8 pb-10">
         <div className="flex justify-between items-center">
-          <h2 className="text-4xl font-bold mb-2">MCU Movies</h2>
+          <h2 className="text-2xl md:text-4xl font-bold mb-2">MCU Movies</h2>
           <ScrollBtn movieContainerRef={marvelMoviesRef} />
         </div>
-        <div className="h-1 w-55 rounded-full bg-blue-600 mb-8"></div>
+        <div className="h-1 w-40 md:w-70 rounded-full bg-blue-600 md:mb-8"></div>
         <div
           ref={marvelMoviesRef}
           className="flex gap-4 overflow-x-auto overflow-y-auto scroll-smooth p-4 scrollbar-none"
@@ -154,14 +194,22 @@ const Home = ({addToWatchList, removeToWatchList}) => {
               movie={movie}
             />
           ))}
+          <button
+            onClick={() => setView("MCU Movies")}
+            className="cursor-pointer whitespace-nowrap px-4 py-2 bg-[#222] rounded text-xl"
+          >
+            View more
+          </button>
         </div>
       </section>
-      <section className="ml-30 mr-10 pt-8 pb-10">
+      <section className="ml-18 md:ml-30 md:mr-10 pt-8 pb-10">
         <div className="flex justify-between items-center">
-          <h2 className="text-4xl font-bold mb-2">Top Rated Movies</h2>
+          <h2 className="text-2xl md:text-4xl font-bold mb-2">
+            Top Rated Movies
+          </h2>
           <ScrollBtn movieContainerRef={topRatedRef} />
         </div>
-        <div className="h-1 w-78 rounded-full bg-blue-600 mb-8"></div>
+        <div className="h-1 w-50 md:w-70 rounded-full bg-blue-600 md:mb-8"></div>
         <div
           ref={topRatedRef}
           className="flex gap-4 overflow-x-auto overflow-y-auto scroll-smooth p-4 scrollbar-none"
@@ -173,6 +221,12 @@ const Home = ({addToWatchList, removeToWatchList}) => {
               movie={movie}
             />
           ))}
+          <button
+            onClick={() => setView("Top Rated Movies")}
+            className="cursor-pointer whitespace-nowrap px-4 py-2 bg-[#222] rounded text-xl"
+          >
+            View more
+          </button>
         </div>
       </section>
       <MovieDetails
@@ -183,8 +237,11 @@ const Home = ({addToWatchList, removeToWatchList}) => {
           selectedMarvelMoviesId
         }
         addToWatchList={addToWatchList}
+        showAddToast={showAddToast}
+        showRemoveToast={showRemoveToast}
         removeToWatchList={removeToWatchList}
         setSelectedMovieId={setSelectedMovieId}
+        watchlist={watchlist}
         onClose={() => {
           (setSelectedMovieId(null),
             setSelectedTrendingMovieId(null),

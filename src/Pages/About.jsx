@@ -3,9 +3,9 @@ import { FaGithub, FaLinkedin, FaTwitter } from "react-icons/fa6";
 
 const About = () => {
   return (
-    <div className="ml-20">
+    <div className="md:ml-20 ml-15">
       <h1 className="text-5xl py-4 font-bold flex items-center gap-2">About</h1>
-      <div className="text-2xl mx-10">
+      <div className="text-2xl md:mx-10 mx-2">
         <p className="py-2">
           Movie Expo is a movie and TV show discovery platform built using
           React.js and Tailwind CSS, powered by the TMDB API. Here, you can
