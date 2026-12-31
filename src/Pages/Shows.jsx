@@ -6,6 +6,7 @@ import { useLocation } from "react-router-dom";
 import TvShowsDetails from "../components/TvShowsDetails";
 import TvHero from "../components/TvHero";
 import TvViewAll from "../components/TvViewAll";
+import Footer from "../components/Footer";
 
 const Shows = ({
   addToWatchList,
@@ -225,6 +226,7 @@ const Shows = ({
           </button>
         </div>
       </section>
+      <Footer />
       <TvShowsDetails
         selectedTvShowId={
           selectedShowId ||

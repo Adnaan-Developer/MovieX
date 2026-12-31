@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-const ScrollBtn = ({movieContainerRef}) => {
+const ScrollBtn = ({ movieContainerRef }) => {
   const scrollMovies = (direction) => {
     if (movieContainerRef.current) {
       movieContainerRef.current.scrollBy({

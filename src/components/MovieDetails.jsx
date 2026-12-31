@@ -398,12 +398,12 @@ const MovieDetails = ({
                       <div className="absolute inset-0 bg-linear-to-t from-[#181818] via-transparent to-transparent">
                         {movieLogo ? (
                           <img
-                            className="md:h-20 absolute h-10 top-20 md:top-60 left-5 z-30 object-contain"
+                            className="md:h-20 absolute h-10 bottom-6 md:left-8 left-4 z-30 object-contain"
                             src={movieLogo}
                             alt={`${movieDetails?.title}`}
                           />
                         ) : (
-                          <h1 className="md:text-7xl text-2xl font-medium absolute top-20 md:top-50 left-5 z-30">
+                          <h1 className="md:text-7xl text-2xl font-medium absolute bottom-6 md:left-8 left-4 z-30">
                             {movieDetails?.title}
                           </h1>
                         )}
@@ -417,6 +417,14 @@ const MovieDetails = ({
                     </h1>
                     <p className="mt-4 text-gray-300">
                       {movieDetails?.overview}
+                    </p>
+                    <p>
+                      {movieDetails?.genres.map((item) => item.name).join(", ")}
+                    </p>
+                    <p>
+                      {" "}
+                      Runtime: {Math.floor(movieDetails?.runtime / 60)} hr{" "}
+                      {movieDetails?.runtime % 60} min
                     </p>
                     <p>Country: {movieDetails?.origin_country?.join(", ")}</p>
                     <p className="mt-3 text-gray-400 ">

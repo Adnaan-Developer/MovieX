@@ -149,7 +149,7 @@ const Hero = ({
                 }}
                 className="bg-[#999999a1] py-2 px-4 text-2xl font-semibold rounded-xl cursor-pointer"
               >
-                <Plus size={40}/>
+                <Plus size={40} />
               </button>
               {showRemoveToast && (
                 <div className="fixed right-4 bottom-4 z-50 px-4 py-2 rounded shadow-lg text-xl font-semibold bg-red-600 text-white">

@@ -1,10 +1,11 @@
 import { CopyrightIcon } from "lucide-react";
 import { FaGithub, FaLinkedin, FaTwitter } from "react-icons/fa6";
+import Footer from "../components/Footer";
 
 const About = () => {
   return (
     <div className="md:ml-20 ml-15">
-      <h1 className="text-5xl py-4 font-bold flex items-center gap-2">About</h1>
+      <h1 className="md:text-5xl text-3xl py-4 font-bold flex items-center gap-2">About</h1>
       <div className="text-2xl md:mx-10 mx-2">
         <p className="py-2">
           Movie Expo is a movie and TV show discovery platform built using
@@ -81,7 +82,7 @@ const About = () => {
             <FaTwitter className="w-15 h-15" />
           </a>
         </div>
-        <p className="text-gray-500 flex gap-1 py-2 items-center"><CopyrightIcon size={25}/>Adnaan 2026</p>
+        <Footer />
       </div>
     </div>
   );

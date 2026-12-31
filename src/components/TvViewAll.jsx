@@ -51,7 +51,6 @@ const TvViewAll = ({
             return [...prev, ...uniqueMovies];
           });
           setTotalPages(response.data.total_pages);
-          console.log(tv);
         } catch (error) {
           console.log(error);
         }

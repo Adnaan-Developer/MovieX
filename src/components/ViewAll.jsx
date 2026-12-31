@@ -51,7 +51,6 @@ const ViewAll = ({
             return [...prev, ...uniqueMovies];
           });
           setTotalPages(response.data.total_pages);
-          console.log(movies);
         } catch (error) {
           console.log(error);
         }

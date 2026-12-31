@@ -385,12 +385,12 @@ const TvShowsDetails = ({
                       <div className="absolute inset-0 bg-linear-to-t from-[#181818] via-transparent to-transparent">
                         {showLogo ? (
                           <img
-                            className="h-10 absolute top-20 md:top-60 left-5 z-30 object-contain"
+                            className="h-10 md:h-20 absolute bottom-6 md:left-8 left-4 z-30 object-contain"
                             src={showLogo}
                             alt={`${tvShowDetails?.title}`}
                           />
                         ) : (
-                          <h1 className="text-7xl font-medium absolute top-50 left-5 z-30">
+                          <h1 className="text-7xl font-medium absolute bottom-6 md:left-8 left-4 z-30">
                             {tvShowDetails?.title}
                           </h1>
                         )}
@@ -415,7 +415,16 @@ const TvShowsDetails = ({
                     <p className="mt-4 text-gray-300">
                       {tvShowDetails?.overview}
                     </p>
+                    <p>
+                      {tvShowDetails?.genres
+                        .map((item) => item.name)
+                        .join(", ")}
+                    </p>
                     <p>Country: {tvShowDetails?.origin_country?.join(", ")}</p>
+                    <p>
+                      Seasons: {tvShowDetails.number_of_seasons} Episodes:{" "}
+                      {tvShowDetails.number_of_episodes}
+                    </p>
                     <p className="mt-3 text-gray-400 ">
                       Release:{" "}
                       {tvShowDetails?.first_air_date

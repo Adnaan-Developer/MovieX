@@ -3,6 +3,7 @@ import MovieCard from "../components/MovieCard";
 import { Heart } from "lucide-react";
 import MovieDetails from "../components/MovieDetails";
 import TvShowsDetails from "../components/TvShowsDetails";
+import Footer from "../components/Footer";
 
 const Watchlist = ({
   watchlist,
@@ -62,7 +63,6 @@ const Watchlist = ({
                     setShowId(movie.id);
                     setMovieId(null);
                   }
-                  console.log(movie);
                 }}
               />
             );
@@ -73,6 +73,7 @@ const Watchlist = ({
           </p>
         )}
       </div>
+      <Footer />
       <MovieDetails
         addToWatchList={addToWatchList}
         removeToWatchList={removeToWatchList}

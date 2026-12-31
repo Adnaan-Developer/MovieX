@@ -6,6 +6,7 @@ import MovieDetails from "../components/MovieDetails";
 import ViewAll from "../components/ViewAll";
 import ScrollBtn from "../components/ScrollBtn";
 import { useLocation } from "react-router-dom";
+import Footer from "../components/Footer";
 
 const apiKey = import.meta.env.VITE_TMDB_API_KEY;
 
@@ -229,6 +230,7 @@ const Home = ({
           </button>
         </div>
       </section>
+      <Footer />
       <MovieDetails
         selectedMovieId={
           selectedMovieId ||

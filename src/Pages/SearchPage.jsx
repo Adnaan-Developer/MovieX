@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import MovieCard from "../components/MovieCard";
 import MovieDetails from "../components/MovieDetails";
 import TvShowsDetails from "../components/TvShowsDetails";
+import Footer from "../components/Footer";
 
 const apiKey = import.meta.env.VITE_TMDB_API_KEY;
 
@@ -54,7 +55,6 @@ const SearchPage = ({
               media_type: "movie",
             }));
         setSearchResult(results);
-        console.log(data.results);
       } catch (error) {
         if (controller.signal.aborted || axios.isCancel(error)) {
           return;
@@ -138,6 +138,7 @@ const SearchPage = ({
           )}
         </div>
       )}
+      <Footer />
       <MovieDetails
         setSelectedMovieId={setSelectedMovieId}
         selectedMovieId={selectedMovieId}

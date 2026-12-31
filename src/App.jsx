@@ -1,26 +1,12 @@
 import Sidebar from "./components/Sidebar";
 import Home from "./Pages/Home";
 import SearchPage from "./Pages/SearchPage";
-import { Routes, Route, Link } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 import Shows from "./Pages/Shows";
 import Watchlist from "./Pages/Watchlist";
 import { useEffect, useState } from "react";
 import About from "./Pages/About";
-
-const ComingSoon = ({ title }) => {
-  return (
-    <div className="min-h-screen bg-black text-white flex flex-col justify-center items-center gap-4">
-      <h1 className="text-5xl font-bold">{title}</h1>
-      <p className="text-gray-400">This section is coming soon!</p>
-      <Link
-        to="/"
-        className="bg-blue-600 px-6 py-3 rounded-lg hover:bg-blue-700"
-      >
-        Back to Home
-      </Link>
-    </div>
-  );
-};
+import Categories from './Pages/Categories'
 
 const App = () => {
   const [watchlist, setWatchlist] = useState(() => {
@@ -42,7 +28,6 @@ const App = () => {
       const exists = prev.some(
         (item) => item.id === movie.id && item.media_type === movie.media_type,
       );
-      console.log(watchlist);
       if (exists) {
         return prev;
       }
@@ -121,7 +106,7 @@ const App = () => {
             />
           }
         />
-        <Route path="/categories" element={<ComingSoon title="Categories" />} />
+        <Route path="/categories" element={<Categories title="Categories" />} />
         <Route path="/about" element={<About title="About" />} />
       </Routes>
     </div>
